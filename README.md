@@ -116,7 +116,7 @@ npm install ./jms-pam-clients/node
 - 响应模型：`python/jms_pam/models.py`，使用带类型提示的 dataclass。
 - PAM Agent 命令入口：`agent/cmd/pam-agent`；配置、交付、本地 API 和安装源码位于 `agent/internal/agent`，复用 Go SDK。
 - Python 分发包：`jms-pam`，通过 `jms_pam` 导入 SDK。PAM Agent 为独立 Go 二进制 `pam-agent`，固定服务名 `pam-agent.service`。
-- 示例应用：`python/demo.py`、`python/postgresql_app.py`、`python/file_apps/`。
+- 示例应用：`python/demo.py`、`python/file_apps/`。
 
 在应用环境安装：
 
