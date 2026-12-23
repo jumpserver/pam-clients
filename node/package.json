@@ -1,6 +1,6 @@
 {
   "name": "@jumpserver/pam",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "JumpServer credential policy SDK",
   "main": "index.js",
   "types": "index.d.ts",

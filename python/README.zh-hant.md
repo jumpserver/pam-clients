@@ -18,7 +18,7 @@ Python 3.9+ 提供憑據策略 SDK。Go pam-agent 無需 Python，可透過本�
 
 ### Linux / systemd
 
-[Linux x86_64 (amd64)](/static/pam/1.0.3/pam-agent-linux-amd64) · [Linux ARM64](/static/pam/1.0.3/pam-agent-linux-arm64) · [SHA256SUMS](/static/pam/1.0.3/SHA256SUMS)
+[Linux x86_64 (amd64)](/static/pam/1.0.4/pam-agent-linux-amd64) · [Linux ARM64](/static/pam/1.0.4/pam-agent-linux-arm64) · [SHA256SUMS](/static/pam/1.0.4/SHA256SUMS)
 
 ```bash
 # 在下載的 PAM Agent 和 SHA256SUMS 所在目錄執行。
@@ -31,7 +31,7 @@ sha256sum --ignore-missing --check SHA256SUMS && \
 sudo install -m 0755 "./pam-agent-linux-${agent_arch}" /usr/local/bin/pam-agent
 ```
 
-[macOS amd64](/static/pam/1.0.3/pam-agent-darwin-amd64) · [macOS arm64](/static/pam/1.0.3/pam-agent-darwin-arm64) · [Windows amd64](/static/pam/1.0.3/pam-agent-windows-amd64.exe) · [Windows arm64](/static/pam/1.0.3/pam-agent-windows-arm64.exe)
+[macOS amd64](/static/pam/1.0.4/pam-agent-darwin-amd64) · [macOS arm64](/static/pam/1.0.4/pam-agent-darwin-arm64) · [Windows amd64](/static/pam/1.0.4/pam-agent-windows-amd64.exe) · [Windows arm64](/static/pam/1.0.4/pam-agent-windows-arm64.exe)
 
 在下載的 `pam-agent.json` 所在目錄執行。下方 Linux 服務命令需要 root 與 systemd。前台執行時使用符合主機系統與架構的執行檔。
 
@@ -557,7 +557,7 @@ PAM Agent 在啟動、相關通知及定時週期同步，預設 300 秒。暫�
 透過下方命令安裝目前 Core 隨附的用戶端原始碼，避免已發布的 1.0.2 套件缺少託管回呼。將 jumpserver.example.com 替換為 Core 位址；保留解壓後的 jms-pam-clients 目錄，Go 模組使用本機替換路徑。
 
 ```bash
-python3 -m pip install --upgrade --force-reinstall https://jumpserver.example.com/static/pam/1.0.3/jms_pam-1.0.3-py3-none-any.whl
+python3 -m pip install --upgrade --force-reinstall https://jumpserver.example.com/static/pam/1.0.4/jms_pam-1.0.4-py3-none-any.whl
 ```
 
 ### 本機原始碼安裝（備用）
@@ -1161,7 +1161,7 @@ The Python example uses websockets, not a JumpServer SDK. By default it only obs
 
 ```bash
 python3 -m pip install 'websockets>=11'
-curl -fL https://jumpserver.example.com/static/pam/1.0.3/jms-pam-socket-source.tar.gz -o jms-pam-clients.tar.gz &&
+curl -fL https://jumpserver.example.com/static/pam/1.0.4/jms-pam-socket-source.tar.gz -o jms-pam-clients.tar.gz &&
 tar -xzf jms-pam-clients.tar.gz
 cd ./jms-pam-clients/socket
 python3 python_example.py --socket /run/jms-pam-agent/agent.sock --service orders
