@@ -14,7 +14,7 @@ password rotations automatically, without a restart.
 | Fetch credentials from Go code | Go SDK (1.23+) | [go](go/README.en.md) |
 | Fetch credentials from Java code | Java SDK (11+) | [java](java/README.en.md) |
 | Fetch credentials from Node.js code | Node.js SDK (20.3+, TypeScript types included) | [node](node/README.en.md) |
-| Keep app code unchanged (credentials go to files, env files or templates, then the service reloads) | PAM Agent (Linux amd64 / arm64 binary) | [agent](agent/README.en.md) |
+| Keep app code unchanged (credentials go to files, env files or templates, then the service reloads) | PAM Agent (Linux, macOS and Windows on amd64 and arm64) | [agent](agent/README.en.md) |
 | Integrate without an SDK over a local socket | Unix Socket HTTP / WebSocket | [socket](socket/README.en.md) |
 | Debug the protocol by hand | cURL scripts | [curl](curl/README.en.md) |
 
@@ -22,13 +22,8 @@ password rotations automatically, without a restart.
 
 1. In JumpServer, create an **application**, authorize the accounts it may use, and
    download its identity config (`jms_pam_config.py`) from the **access wizard**.
-2. Install the SDK that ships with your JumpServer (replace the host):
-
-   ```bash
-   curl -fL https://jumpserver.example.com/api/v1/accounts/client-source/python/ -o jms-pam-clients.tar.gz &&
-   tar -xzf jms-pam-clients.tar.gz &&
-   python3 -m pip install ./jms-pam-clients/python
-   ```
+2. Run the installation command from the wizard. It installs the Python wheel
+   bundled with your JumpServer under `/static/pam/<version>/`.
 
 3. Fetch a credential:
 
@@ -63,9 +58,8 @@ denied or revoked, it stops returning the credential.
 
 **Can I install from PyPI / Maven / npm?**
 `pip install jms-pam==1.0.2` works for fetching credentials, but 1.0.2 does not include
-managed rotation callbacks. For new integrations, download the source bundled with your
-JumpServer from `/api/v1/accounts/client-source/<python|go|java|node>/`. That way the
-SDK version matches the docs and wizard examples.
+managed rotation callbacks. For new integrations, use the Python wheel or SDK source
+archive linked in the access wizard so the SDK matches your JumpServer documentation.
 
 **I run several replicas. Anything special?**
 Give each replica its own stable instance ID. Either generate separate identity files

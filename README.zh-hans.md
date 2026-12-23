@@ -13,20 +13,14 @@ PAM 获取凭据，密码轮换后自动切换，无需重启。
 | 在 Go 代码中取密 | Go SDK（1.23+） | [go](go/README.zh-hans.md) |
 | 在 Java 代码中取密 | Java SDK（11+） | [java](java/README.zh-hans.md) |
 | 在 Node.js 代码中取密 | Node.js SDK（20.3+，含 TypeScript 类型） | [node](node/README.zh-hans.md) |
-| 不改应用代码（凭据写入文件、EnvironmentFile 或模板，再重载服务） | PAM Agent（Linux amd64 / arm64 二进制） | [agent](agent/README.zh-hans.md) |
+| 不改应用代码（凭据写入文件、EnvironmentFile 或模板，再重载服务） | PAM Agent（Linux、macOS、Windows，均支持 amd64 和 arm64） | [agent](agent/README.zh-hans.md) |
 | 没有 SDK，通过本机 Socket 接入 | Unix Socket HTTP / WebSocket | [socket](socket/README.zh-hans.md) |
 | 手动调试协议 | cURL 脚本 | [curl](curl/README.zh-hans.md) |
 
 ## 快速开始（Python）
 
 1. 在 JumpServer 中创建**应用**，授权其可用账号，并在**接入向导**中下载身份配置（`jms_pam_config.py`）。
-2. 安装当前 JumpServer 附带的 SDK（替换为实际地址）：
-
-   ```bash
-   curl -fL https://jumpserver.example.com/api/v1/accounts/client-source/python/ -o jms-pam-clients.tar.gz &&
-   tar -xzf jms-pam-clients.tar.gz &&
-   python3 -m pip install ./jms-pam-clients/python
-   ```
+2. 执行接入向导提供的安装命令，从当前 JumpServer 的 `/static/pam/<版本号>/` 安装配套的 Python wheel 包。
 
 3. 取密：
 
@@ -55,8 +49,8 @@ SDK 总是先请求 API。遇到超时、网络错误或 HTTP 5xx 时，返回�
 权限被拒绝或已撤销时，不再返回该凭据。
 
 **能直接从 PyPI / Maven / npm 安装吗？**
-`pip install jms-pam==1.0.2` 可以取密，但 1.0.2 不包含托管轮换回调。新接入请从当前 JumpServer 的
-`/api/v1/accounts/client-source/<python|go|java|node>/` 下载附带源码，这样 SDK 版本与文档、向导示例一致。
+`pip install jms-pam==1.0.2` 可以取密，但 1.0.2 不包含托管轮换回调。新接入请使用接入向导提供的
+Python wheel 包或 SDK 源码包，确保 SDK 版本与当前 JumpServer 的文档一致。
 
 **部署了多个副本，需要注意什么？**
 每个副本需要各自稳定的实例 ID：在向导中分别生成身份文件，或为每个副本设置不同的 `JMS_INSTANCE_ID`。
