@@ -171,6 +171,16 @@ func TestStoreAllPersistsUnsubscribedAccountsAndRemovesRevocations(t *testing.T)
 	}
 }
 
+// System commands such as /usr/bin/true can be symlinks, which securePath rejects.
+func serviceTestAction(t *testing.T, dir string, exitCode int) Action {
+	t.Helper()
+	path := filepath.Join(dir, fmt.Sprintf("action-%d.sh", exitCode))
+	if err := os.WriteFile(path, []byte(fmt.Sprintf("#!/bin/sh\nexit %d\n", exitCode)), 0700); err != nil {
+		t.Fatal(err)
+	}
+	return Action{Path: path}
+}
+
 func TestServiceConfirmationWithOptionalApplicationCheck(t *testing.T) {
 	for _, scenario := range []struct {
 		name         string
@@ -179,27 +189,34 @@ func TestServiceConfirmationWithOptionalApplicationCheck(t *testing.T) {
 		confirm      bool
 	}{
 		{name: "omitted check", confirm: true},
-		{name: "explicit automatic check", check: &ApplicationCheck{Action: Action{Path: "/usr/bin/true"}, ConfirmOnSuccess: true}, confirm: true},
-		{name: "explicit manual check", check: &ApplicationCheck{Action: Action{Path: "/usr/bin/true"}}},
+		{name: "explicit automatic check", check: &ApplicationCheck{ConfirmOnSuccess: true}, confirm: true},
+		{name: "explicit manual check", check: &ApplicationCheck{}},
 		{name: "credential failure", failureStage: "credential"},
 		{name: "update failure", failureStage: "update"},
 		{name: "reload failure", failureStage: "reload"},
-		{name: "application failure", failureStage: "application", check: &ApplicationCheck{Action: Action{Path: "/usr/bin/false"}, ConfirmOnSuccess: true}},
+		{name: "application failure", failureStage: "application", check: &ApplicationCheck{ConfirmOnSuccess: true}},
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
 			config, remote := servicesFixture(t)
 			config.Store = nil
-			path := filepath.Join(filepath.Dir(config.StateFile), "business.json")
+			root := filepath.Dir(config.StateFile)
+			path := filepath.Join(root, "business.json")
 			service := Rule{Name: "business", AllowAccountSwitch: true, Accounts: []AccountSelector{{AccountID: testA}},
 				ConfigUpdate: &ConfigUpdate{Files: []File{{Path: path, Format: "json"}}}, ApplicationCheck: scenario.check}
-			failure := &Action{Path: "/usr/bin/false"}
-			switch scenario.failureStage {
-			case "credential":
-				service.CredentialCheck = failure
-			case "update":
-				service.ConfigUpdate = &ConfigUpdate{Script: failure, Target: path}
-			case "reload":
-				service.ServiceAction = failure
+			if scenario.failureStage != "" {
+				failure := serviceTestAction(t, root, 1)
+				switch scenario.failureStage {
+				case "credential":
+					service.CredentialCheck = &failure
+				case "update":
+					service.ConfigUpdate = &ConfigUpdate{Script: &failure, Target: path}
+				case "reload":
+					service.ServiceAction = &failure
+				case "application":
+					service.ApplicationCheck.Action = failure
+				}
+			} else if service.ApplicationCheck != nil {
+				service.ApplicationCheck.Action = serviceTestAction(t, root, 0)
 			}
 			config.Services = []Rule{service}
 			a, err := New(config, remote)
@@ -301,12 +318,13 @@ func TestServicesShareFetchButTrackNotificationAndRotationSeparately(t *testing.
 	}
 	deferredPath := filepath.Join(root, "deferred.json")
 	no := false
-	check := &ApplicationCheck{Action: Action{Path: "/usr/bin/true"}, ConfirmOnSuccess: true}
+	success := serviceTestAction(t, root, 0)
+	check := &ApplicationCheck{Action: success, ConfirmOnSuccess: true}
 	config.Services = []Rule{
 		{Name: "immediate", AllowAccountSwitch: true, Accounts: []AccountSelector{{AccountID: testA, Alias: "database", Username: "DISPLAY_ONLY"}, {AccountID: testC, Alias: "cache"}}, ConfigUpdate: &ConfigUpdate{File: path, Format: "yaml", FieldsMap: map[string]string{"DB_USER": "database.username", "DB_PASSWORD": "database.secret", "CACHE_PASSWORD": "cache.secret"}}, ApplicationCheck: check},
 		{Name: "deferred", AllowAccountSwitch: true, UpdateOnNotification: &no, Accounts: []AccountSelector{{AccountID: testA}}, ConfigUpdate: &ConfigUpdate{Files: []File{{Path: deferredPath, Format: "json"}}}},
 	}
-	config.Services[0].ServiceAction = &Action{Path: "/usr/bin/true"}
+	config.Services[0].ServiceAction = &success
 	// Exercise all three renamed JSON blocks through the real update and
 	// rotation-confirmation lifecycle, including restart deduplication below.
 	raw, err := json.Marshal(config)
